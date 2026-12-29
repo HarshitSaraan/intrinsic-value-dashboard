@@ -113,7 +113,7 @@
     // Fetch financials
     if (searchSpinner) searchSpinner.style.display = "block";
     
-    var fetchUrl = "/frontend/data/financials/" + encodeURIComponent(stock.symbol.toUpperCase()) + ".json";
+    var fetchUrl = baseUrl + "/api/financials/" + encodeURIComponent(stock.symbol.toUpperCase());
     fetch(fetchUrl)
       .then(function (res) {
         if (!res.ok) throw new Error("Failed to load financials");

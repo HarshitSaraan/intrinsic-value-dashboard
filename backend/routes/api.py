@@ -4,7 +4,7 @@ from typing import Any
 import re
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException, File, UploadFile, Header, Form
+from fastapi import APIRouter, BackgroundTasks, HTTPException, File, UploadFile, Header, Form
 
 from backend.services.analytics import (
     compute_headwind_tailwind,
@@ -532,6 +532,18 @@ async def search_stocks_endpoint() -> dict[str, Any]:
         SEARCH_STOCKS_CACHE['stocks'] = stocks
         SEARCH_STOCKS_CACHE['mtime'] = current_mtime
         return {"stocks": stocks}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/financials/{symbol}")
+@router.get("/api/financials/{symbol}")
+async def get_stock_financials_endpoint(symbol: str, background_tasks: BackgroundTasks) -> dict[str, Any]:
+    from fastapi.concurrency import run_in_threadpool
+    from backend.services.financials import get_financials_with_cache
+
+    try:
+        return await run_in_threadpool(get_financials_with_cache, symbol, background_tasks)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
